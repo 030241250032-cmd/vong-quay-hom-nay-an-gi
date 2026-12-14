@@ -1,0 +1,1843 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf2">
+  <title>Hôm nay ăn gì? — Vòng quay món ngon</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #29231f;
+      --muted: #81766d;
+      --paper: #fffaf2;
+      --card: #ffffff;
+      --line: #eee5da;
+      --orange: #ff6b4a;
+      --orange-dark: #e84c35;
+      --mint: #dcefe5;
+      --shadow: 0 16px 48px rgba(90, 62, 39, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(255, 222, 181, .3), transparent 34rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 38px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .025em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 12px;
+      background: #ffe4d5;
+      font-size: 19px;
+    }
+
+    .demo-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border: 1px solid #e8dfd3;
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      color: #756a61;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .045em;
+      text-transform: uppercase;
+    }
+
+    .demo-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #72a986;
+    }
+
+    .hero {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--orange-dark);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 600;
+      letter-spacing: -.055em;
+      line-height: 1.03;
+    }
+
+    .hero-copy {
+      max-width: 400px;
+      margin: 0 0 3px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(310px, .75fr);
+      align-items: stretch;
+      gap: 18px;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid rgba(232, 223, 211, .9);
+      border-radius: 22px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .wheel-card {
+      display: flex;
+      min-height: 570px;
+      flex-direction: column;
+      padding: 22px;
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-heading h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+    }
+
+    .card-heading p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .drag-hint {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #f7f3ed;
+      color: #766b62;
+      font-size: 11px;
+    }
+
+    .wheel-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sound-toggle {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border: 1px solid #eee5da;
+      border-radius: 999px;
+      background: #fffaf4;
+      color: #766b62;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .sound-toggle:hover { background: #f7f3ed; }
+
+    .wheel-stage {
+      position: relative;
+      display: grid;
+      min-height: 370px;
+      flex: 1;
+      place-items: center;
+      margin: 4px -4px 0;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wheel-stage:active { cursor: grabbing; }
+
+    .zoom-controls {
+      position: absolute;
+      z-index: 3;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid rgba(232, 223, 211, .9);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 5px 16px rgba(90, 62, 39, .12);
+      backdrop-filter: blur(8px);
+    }
+
+    .zoom-button {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border: 0;
+      border-radius: 9px;
+      background: #fff1e9;
+      color: #d84e38;
+      font-size: 19px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .zoom-button:hover { background: #ffe1d3; }
+    .zoom-button:disabled { opacity: .4; cursor: default; }
+    .zoom-level { min-width: 39px; color: #74675f; font-size: 10px; font-weight: 700; text-align: center; }
+
+    .wheel-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .pointer {
+      position: absolute;
+      z-index: 2;
+      top: 22.5%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-top: 21px solid #372921;
+      border-right: 14px solid transparent;
+      border-left: 14px solid transparent;
+      filter: drop-shadow(0 3px 2px rgba(46, 31, 22, .18));
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .scene-message {
+      position: absolute;
+      z-index: 3;
+      inset: 14px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 24px;
+      border: 1px dashed #e2d5c7;
+      border-radius: 18px;
+      background: rgba(255, 250, 242, .96);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .scene-message[hidden] { display: none; }
+    .scene-message strong { margin-bottom: 7px; color: var(--ink); }
+    .scene-message span { max-width: 320px; font-size: 13px; line-height: 1.6; }
+    .scene-emoji { margin-bottom: 10px; font-size: 38px; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 16px;
+      border: 1px solid #f0e9e1;
+      border-radius: 16px;
+      background: #fffcf8;
+    }
+
+    .result-label {
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .result-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 750;
+    }
+
+    .spin-button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--orange);
+      color: #fff;
+      font-weight: 750;
+      box-shadow: 0 7px 16px rgba(210, 95, 48, .2);
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .spin-button:hover {
+      background: var(--orange-dark);
+      box-shadow: 0 9px 20px rgba(210, 95, 48, .25);
+      transform: translateY(-1px);
+    }
+
+    .spin-button:active { transform: translateY(1px); }
+    .spin-button:disabled { cursor: wait; opacity: .7; }
+    .spin-icon { font-size: 17px; }
+
+    .side-column {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stats-card { padding: 20px; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 14px;
+      background: #faf7f2;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .stat-value {
+      display: block;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 27px;
+      line-height: 1;
+    }
+
+    .chart-card {
+      display: flex;
+      min-height: 0;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px 18px 15px;
+    }
+
+    .chart-heading { margin: 0 2px 6px; }
+    .chart-heading p { max-width: 250px; }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 11px 2px 0;
+      color: #81766d;
+      font-size: 11px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: #9270ff;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      min-height: 270px;
+      flex: 1;
+    }
+
+    .chart-wrap svg {
+      display: block;
+      width: 100%;
+      overflow: visible;
+    }
+
+    .chart-wrap .axis-label {
+      fill: #786e65;
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    .chart-wrap .bar {
+      fill: #a48aff;
+      cursor: pointer;
+      transition: fill .2s ease;
+    }
+
+    .chart-wrap .bar:hover,
+    .chart-wrap .bar:focus {     fill: #7b5cf4; }
+
+    .chart-wrap .bar.is-selected { fill: #ff7654; }
+    .chart-wrap .bar-count { fill: #685c53; font-size: 10px; font-family: inherit; }
+
+    .chart-note {
+      margin: 6px 2px 0;
+      color: #92877e;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .management-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr);
+      align-items: start;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .menu-card, .history-card { min-width: 0; padding: 21px; }
+
+    .section-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-title-row h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -.035em;
+    }
+
+    .section-title-row .eyebrow { margin-bottom: 6px; }
+    .section-title-row > div > p:last-child {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .primary-small-button, .secondary-button {
+      min-height: 38px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .primary-small-button {
+      background: #ff6b4a;
+      color: #fff;
+    }
+
+    .primary-small-button:hover { background: #e84c35; }
+
+    .secondary-button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #655b54;
+    }
+
+    .secondary-button:hover { background: #f8f4ee; }
+
+    .text-button {
+      padding: 7px 0;
+      border: 0;
+      background: transparent;
+      color: #a45b48;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .text-button:disabled { color: #b6aaa0; cursor: default; }
+
+    .app-feedback, .form-feedback, .history-summary {
+      margin: 10px 0 0;
+      color: #6d8b72;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .app-feedback:empty, .form-feedback:empty { display: none; }
+    .app-feedback.is-error, .form-feedback.is-error { color: #b34d3e; }
+
+    .food-editor {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 100px 90px;
+      gap: 11px;
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid #f0e5d8;
+      border-radius: 15px;
+      background: #fffcf8;
+    }
+
+    .food-editor[hidden] { display: none; }
+
+    .food-field { display: grid; align-content: start; gap: 6px; min-width: 0; }
+    .food-field label { color: #72675e; font-size: 11px; font-weight: 700; }
+
+    .food-field input {
+      width: 100%;
+      height: 40px;
+      padding: 0 10px;
+      border: 1px solid #e8dfd3;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .food-field input[type="color"] { padding: 4px; cursor: pointer; }
+
+    .food-form-actions {
+      display: flex;
+      grid-column: 1 / -1;
+      gap: 8px;
+    }
+
+    .form-feedback { grid-column: 1 / -1; margin: -4px 0 0; }
+
+    .food-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .food-count-label { color: var(--muted); font-size: 11px; font-weight: 650; }
+
+    .search-field {
+      display: flex;
+      width: min(190px, 58%);
+      height: 36px;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: #8d8177;
+    }
+
+    .search-field > span { font-size: 19px; line-height: 1; }
+    .search-field input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12px; }
+
+    .food-list, .history-list {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0 0;
+      padding: 2px 2px 2px 0;
+      list-style: none;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .food-list { max-height: 460px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .food-item {
+      display: grid;
+      min-width: 0;
+      grid-template-columns: 35px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 7px;
+      padding: 9px;
+      border: 1px solid #f0ebe4;
+      border-radius: 13px;
+      background: #fffdfa;
+    }
+
+    .food-item-emoji {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--food-bg, #fff1e7);
+      font-size: 18px;
+    }
+
+    .food-item-info { min-width: 0; }
+    .food-item-name { display: block; overflow: hidden; color: #37302b; font-size: 11px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .food-item-count { display: block; margin-top: 3px; color: #92877e; font-size: 9px; }
+
+    .food-item-actions { display: flex; gap: 3px; }
+
+    .icon-button {
+      display: grid;
+      width: 27px;
+      height: 29px;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #82776e;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .icon-button:hover { background: #f5eee6; color: #29231f; }
+    .icon-button.delete:hover { background: #fff0ec; color: #b34d3e; }
+
+    .history-summary { margin-top: 12px; color: var(--muted); }
+    .history-list { max-height: 520px; }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      border: 1px solid #f0ebe4;
+      border-radius: 13px;
+      background: #fffdfa;
+    }
+
+    .history-emoji {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 11px;
+      background: #f7f2eb;
+      font-size: 19px;
+    }
+
+    .history-name { overflow: hidden; font-size: 12px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .history-date { margin-top: 3px; color: #92877e; font-size: 10px; }
+    .history-number { color: #a79a8f; font-size: 10px; }
+    .empty-state { padding: 22px 10px; border: 1px dashed #e8dfd3; border-radius: 13px; color: #94877c; font-size: 12px; text-align: center; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 17px;
+      color: #91867d;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    :focus-visible {
+      outline: 3px solid rgba(233, 120, 69, .45);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 780px) {
+      .page { width: min(600px, calc(100% - 28px)); padding-top: 18px; }
+      .topline { margin-bottom: 25px; }
+      .hero { display: block; margin-bottom: 20px; }
+      .hero-copy { margin-top: 11px; }
+      .dashboard { grid-template-columns: 1fr; gap: 14px; }
+      .wheel-card { min-height: 0; padding: 17px; }
+      .wheel-stage { min-height: clamp(280px, 84vw, 410px); }
+      .side-column { gap: 14px; }
+      .stats-card, .chart-card { padding: 17px; }
+      .management-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+      .menu-card, .history-card { padding: 17px; }
+      .chart-wrap { min-height: 270px; }
+      .footer-note { margin-top: 14px; }
+    }
+
+    @media (max-width: 420px) {
+      .page { width: calc(100% - 22px); }
+      .topline { margin-bottom: 21px; }
+      .demo-tag { padding: 7px 9px; font-size: 9px; }
+      .wheel-card { padding: 14px 12px; }
+      .drag-hint { display: none; }
+      .wheel-stage { min-height: 290px; margin-right: -6px; margin-left: -6px; }
+      .sound-toggle { padding: 6px 8px; }
+      .sound-label { display: none; }
+      .food-list { grid-template-columns: 1fr; max-height: 400px; }
+      .food-editor { grid-template-columns: minmax(0, 1fr) 78px; }
+      .food-name-field, .food-form-actions, .form-feedback { grid-column: 1 / -1; }
+      .food-editor > .food-field:nth-child(3) { grid-column: 2; }
+      .food-item { grid-template-columns: 35px minmax(0, 1fr) auto; }
+      .controls { gap: 8px; padding: 12px; }
+      .spin-button { min-height: 45px; padding: 0 13px; font-size: 13px; }
+      .result-name { font-size: 15px; }
+      .chart-wrap .axis-label { font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">🍊</span> BẾP NHÀ VUI VẺ</div>
+      <div class="demo-tag"><span class="demo-dot" aria-hidden="true"></span> Dữ liệu minh họa</div>
+    </div>
+
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Một chút ngẫu hứng cho bữa ăn</p>
+        <h1>Hôm nay ăn gì?</h1>
+      </div>
+      <p class="hero-copy">Để vòng quay chọn giúp bạn. Kéo nhẹ để xoay, hoặc nhấn nút quay và chờ xem món ngon nào sẽ xuất hiện nhé!</p>
+    </header>
+
+    <section class="dashboard" aria-label="Vòng quay và thống kê món ăn">
+      <article class="card wheel-card">
+        <div class="card-heading">
+          <div>
+            <h2>Vòng quay món ngon</h2>
+            <p>Kéo theo mọi hướng để lật và xoay bánh xe trọn 360°. Vuốt mạnh để tạo đà.</p>
+          </div>
+          <div class="wheel-actions">
+            <span class="drag-hint">↻ Xoay 360°</span>
+            <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true" aria-label="Tắt âm thanh" title="Tắt âm thanh">
+              <span class="sound-icon" aria-hidden="true">🔊</span><span class="sound-label">Âm thanh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="wheel-stage" id="wheel-stage" aria-label="Vòng quay 3D các món ăn">
+          <div class="pointer" aria-hidden="true"></div>
+          <div class="zoom-controls" role="group" aria-label="Điều chỉnh độ phóng vòng quay">
+            <button class="zoom-button" id="zoom-out" type="button" aria-label="Thu nhỏ">−</button>
+            <span class="zoom-level" id="zoom-level" aria-live="polite">100%</span>
+            <button class="zoom-button" id="zoom-in" type="button" aria-label="Phóng to">+</button>
+          </div>
+          <div class="scene-message" id="scene-message" role="status" hidden>
+            <div class="scene-emoji" aria-hidden="true">🍜</div>
+            <strong>Chưa thể hiển thị vòng quay 3D</strong>
+            <span id="scene-message-detail">Trình duyệt hoặc thiết bị chưa bật WebGL. Bạn vẫn có thể xem biểu đồ món ăn bên dưới.</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div aria-live="polite">
+            <p class="result-label">Kim đang chỉ vào</p>
+            <p class="result-name" id="selected-food">Phở bò</p>
+          </div>
+          <button class="spin-button" id="spin-button" type="button">
+            <span class="spin-icon" aria-hidden="true">✦</span> Quay ngay
+          </button>
+        </div>
+      </article>
+
+      <aside class="side-column">
+        <section class="card stats-card" aria-label="Tổng quan lượt quay">
+          <div class="card-heading">
+            <div>
+              <h2>Thống kê lượt quay</h2>
+              <p>Thống kê được lưu trên thiết bị này.</p>
+            </div>
+          </div>
+          <div class="stats-row">
+            <div class="stat">
+              <span class="stat-label">Tổng lượt quay</span>
+              <strong class="stat-value" id="spin-total">0</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Món đang chọn</span>
+              <strong class="stat-value" id="selected-count">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card chart-card">
+          <div class="card-heading chart-heading">
+            <div>
+              <h2>Món nào được chọn nhiều?</h2>
+              <p>Chạm vào một cột để đưa món đó lên kim.</p>
+            </div>
+          </div>
+          <div class="chart-legend"><span class="legend-swatch" aria-hidden="true"></span> Số lần món được chọn</div>
+          <div class="chart-wrap" id="chart-wrap" aria-label="Biểu đồ số lượt trúng theo món"></div>
+          <p class="chart-note">Lượt chọn được lưu trong trình duyệt này.</p>
+        </section>
+      </aside>
+    </section>
+
+    <section class="management-grid" aria-label="Quản lý món ăn và lịch sử">
+      <section class="card menu-card">
+        <div class="section-title-row">
+          <div>
+            <p class="eyebrow">Góc bếp của bạn</p>
+            <h2>Thực đơn món ngon</h2>
+            <p>Thêm món yêu thích để vòng quay luôn hợp khẩu vị.</p>
+          </div>
+          <button class="primary-small-button" id="add-food-button" type="button">＋ Thêm món</button>
+        </div>
+
+        <p class="app-feedback" id="app-feedback" role="status" aria-live="polite"></p>
+
+        <form class="food-editor" id="food-form" hidden>
+          <div class="food-field food-name-field">
+            <label for="food-name">Tên món</label>
+            <input id="food-name" name="name" type="text" maxlength="32" placeholder="Ví dụ: Bún riêu cua" required>
+          </div>
+          <div class="food-field">
+            <label for="food-emoji">Biểu tượng</label>
+            <input id="food-emoji" name="emoji" type="text" maxlength="8" value="🍽️" aria-label="Emoji món ăn">
+          </div>
+          <div class="food-field">
+            <label for="food-color">Màu ô quay</label>
+            <input id="food-color" name="color" type="color" value="#FF6B6B">
+          </div>
+          <div class="food-form-actions">
+            <button class="primary-small-button" id="save-food-button" type="submit">Lưu món</button>
+            <button class="secondary-button" id="cancel-food-button" type="button">Hủy</button>
+          </div>
+          <p class="form-feedback" id="food-form-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="food-toolbar">
+          <span class="food-count-label" id="food-count-label"></span>
+          <label class="search-field">
+            <span class="visually-hidden">Tìm món ăn</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="food-search" type="search" placeholder="Tìm món...">
+          </label>
+        </div>
+        <ul class="food-list" id="food-list" aria-label="Các món trong thực đơn"></ul>
+      </section>
+
+      <section class="card history-card">
+        <div class="section-title-row">
+          <div>
+            <p class="eyebrow">Những lựa chọn gần đây</p>
+            <h2>Lịch sử vòng quay</h2>
+            <p>Các món đã trúng được ghi lại tự động.</p>
+          </div>
+          <button class="text-button" id="clear-history-button" type="button">Xóa lịch sử</button>
+        </div>
+        <p class="history-summary" id="history-summary"></p>
+        <ol class="history-list" id="history-list" aria-label="Lịch sử các món đã trúng"></ol>
+      </section>
+    </section>
+
+    <footer class="footer-note">
+      <span>Thực đơn và lịch sử được lưu riêng trên trình duyệt của bạn.</span>
+      <span>Kéo ngang/dọc để xoay · Cuộn trang bên ngoài vùng vòng quay</span>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "bep-nha-vui-ve-v2";
+      const MAX_FOODS = 60;
+      const MAX_HISTORY = 1000;
+      const DEFAULT_FOODS = [
+        { id: "pho-bo", name: "Phở bò", emoji: "🍜", color: "#FF6B6B" },
+        { id: "bun-cha", name: "Bún chả", emoji: "🥢", color: "#FF9F1C" },
+        { id: "com-tam", name: "Cơm tấm", emoji: "🍚", color: "#FFD166" },
+        { id: "banh-mi", name: "Bánh mì", emoji: "🥖", color: "#06D6A0" },
+        { id: "mi-y", name: "Mì Ý", emoji: "🍝", color: "#4CC9F0" },
+        { id: "goi-cuon", name: "Gỏi cuốn", emoji: "🥬", color: "#7B61FF" },
+        { id: "pizza", name: "Pizza", emoji: "🍕", color: "#F15BB5" },
+        { id: "sushi", name: "Sushi", emoji: "🍣", color: "#FF7B54" },
+        { id: "bun-bo-hue", name: "Bún bò Huế", emoji: "🌶️", color: "#00C2A8" },
+        { id: "com-ga", name: "Cơm gà", emoji: "🍗", color: "#F72585" },
+        { id: "bun-rieu", name: "Bún riêu", emoji: "🦀", color: "#3A86FF" },
+        { id: "hu-tieu", name: "Hủ tiếu", emoji: "🍲", color: "#FB8500" },
+        { id: "banh-xeo", name: "Bánh xèo", emoji: "🥞", color: "#9B5DE5" },
+        { id: "banh-cuon", name: "Bánh cuốn", emoji: "🥟", color: "#00BBF9" },
+        { id: "cha-gio", name: "Chả giò", emoji: "🫔", color: "#E76F51" },
+        { id: "lau-thai", name: "Lẩu Thái", emoji: "🍲", color: "#80ED99" },
+        { id: "bo-kho", name: "Bò kho", emoji: "🥘", color: "#FF70A6" },
+        { id: "mi-quang", name: "Mì Quảng", emoji: "🍜", color: "#4D96FF" },
+        { id: "xoi-man", name: "Xôi mặn", emoji: "🍚", color: "#FFC857" },
+        { id: "chao-ga", name: "Cháo gà", emoji: "🥣", color: "#6A994E" },
+        { id: "hamburger", name: "Hamburger", emoji: "🍔", color: "#F94144" },
+        { id: "ga-ran", name: "Gà rán", emoji: "🍗", color: "#90BE6D" },
+        { id: "pad-thai", name: "Pad Thái", emoji: "🍝", color: "#F3722C" },
+        { id: "salad", name: "Salad", emoji: "🥗", color: "#43AA8B" }
+      ];
+      let storageWarning = "";
+
+      function defaultState() {
+        return {
+          foods: DEFAULT_FOODS.map((food) => ({ ...food, count: 0 })),
+          history: [],
+          totalSpins: 0
+        };
+      }
+
+      function readSavedState() {
+        try {
+          const serialized = localStorage.getItem(STORAGE_KEY);
+          if (!serialized) return defaultState();
+          const saved = JSON.parse(serialized);
+          if (!saved || !Array.isArray(saved.foods) || saved.foods.length < 2
+            || saved.foods.length > MAX_FOODS || !Array.isArray(saved.history)
+            || !Number.isInteger(saved.totalSpins) || saved.totalSpins < 0) {
+            throw new Error("Dữ liệu thực đơn không đúng định dạng.");
+          }
+
+          const ids = new Set();
+          const names = new Set();
+          const savedFoods = saved.foods.map((food) => {
+            if (!food || typeof food.id !== "string" || typeof food.name !== "string"
+              || !food.name.trim() || typeof food.emoji !== "string"
+              || !/^#[0-9a-f]{6}$/i.test(food.color)
+              || !Number.isInteger(food.count) || food.count < 0
+              || ids.has(food.id) || names.has(food.name.trim().toLocaleLowerCase("vi"))) {
+              throw new Error("Có món ăn bị thiếu hoặc trùng dữ liệu.");
+            }
+            ids.add(food.id);
+            names.add(food.name.trim().toLocaleLowerCase("vi"));
+            return { id: food.id, name: food.name.trim(), emoji: food.emoji, color: food.color, count: food.count };
+          });
+          const savedHistory = saved.history.map((entry) => {
+            if (!entry || typeof entry.foodId !== "string" || typeof entry.name !== "string"
+              || typeof entry.emoji !== "string" || !Number.isFinite(Date.parse(entry.time))) {
+              throw new Error("Lịch sử món ăn bị lỗi định dạng.");
+            }
+            return { foodId: entry.foodId, name: entry.name, emoji: entry.emoji, time: entry.time };
+          }).slice(0, MAX_HISTORY);
+
+          return {
+            foods: savedFoods,
+            history: savedHistory,
+            totalSpins: Math.max(saved.totalSpins, savedHistory.length)
+          };
+        } catch (error) {
+          console.error("Không thể đọc dữ liệu thực đơn đã lưu:", error);
+          storageWarning = "Không đọc được dữ liệu đã lưu; đang dùng thực đơn mẫu.";
+          return defaultState();
+        }
+      }
+
+      const savedState = readSavedState();
+      let foods = savedState.foods;
+      const counts = new Map(foods.map((food) => [food.id, food.count]));
+      let history = savedState.history;
+      const startAngle = -Math.PI / 2;
+      const wheelTilt = Math.PI / 4;
+      const MIN_ZOOM = .75;
+      const MAX_ZOOM = 1.5;
+      let selectedIndex = -1;
+      let rotation = 0;
+      let zoomLevel = 1;
+      let totalSpins = savedState.totalSpins;
+      let isAnimating = false;
+      let scene = null;
+      let wheelGroup = null;
+      let wheelSegments = [];
+      let raycaster = null;
+      let renderer = null;
+      let audioContext = null;
+      let soundEnabled = true;
+      let lastTickTime = 0;
+      let animationFrame = 0;
+      let chartResizeObserver = null;
+
+      const stage = document.getElementById("wheel-stage");
+      const message = document.getElementById("scene-message");
+      const messageDetail = document.getElementById("scene-message-detail");
+      const resultNode = document.getElementById("selected-food");
+      const spinTotalNode = document.getElementById("spin-total");
+      const selectedCountNode = document.getElementById("selected-count");
+      const spinButton = document.getElementById("spin-button");
+      const soundButton = document.getElementById("sound-toggle");
+      const soundIcon = soundButton.querySelector(".sound-icon");
+      const soundLabel = soundButton.querySelector(".sound-label");
+      const chartWrap = document.getElementById("chart-wrap");
+      const appFeedback = document.getElementById("app-feedback");
+      const foodCountLabel = document.getElementById("food-count-label");
+      const foodList = document.getElementById("food-list");
+      const foodSearch = document.getElementById("food-search");
+      const foodForm = document.getElementById("food-form");
+      const foodNameInput = document.getElementById("food-name");
+      const foodEmojiInput = document.getElementById("food-emoji");
+      const foodColorInput = document.getElementById("food-color");
+      const foodFormFeedback = document.getElementById("food-form-feedback");
+      const addFoodButton = document.getElementById("add-food-button");
+      const saveFoodButton = document.getElementById("save-food-button");
+      const cancelFoodButton = document.getElementById("cancel-food-button");
+      const historyList = document.getElementById("history-list");
+      const historySummary = document.getElementById("history-summary");
+      const clearHistoryButton = document.getElementById("clear-history-button");
+      const zoomInButton = document.getElementById("zoom-in");
+      const zoomOutButton = document.getElementById("zoom-out");
+      const zoomLevelLabel = document.getElementById("zoom-level");
+      let editingFoodId = null;
+
+      function setAppFeedback(text, isError) {
+        appFeedback.textContent = text;
+        appFeedback.classList.toggle("is-error", Boolean(isError));
+      }
+
+      function setFormFeedback(text, isError) {
+        foodFormFeedback.textContent = text;
+        foodFormFeedback.classList.toggle("is-error", Boolean(isError));
+      }
+
+      function saveAppState(successMessage) {
+        foods.forEach((food) => { food.count = counts.get(food.id) || 0; });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ foods, history, totalSpins }));
+          storageWarning = "";
+          setAppFeedback(successMessage || "Đã tự lưu trên thiết bị này.", false);
+          return true;
+        } catch (error) {
+          console.error("Không thể lưu thực đơn và lịch sử:", error);
+          setAppFeedback("Không lưu được vào trình duyệt này. Hãy kiểm tra dung lượng lưu trữ.", true);
+          return false;
+        }
+
+      }
+
+      function setZoomLevel(nextZoom) {
+        zoomLevel = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
+        if (scene && scene.userData.camera) {
+          scene.userData.camera.zoom = zoomLevel;
+          scene.userData.camera.updateProjectionMatrix();
+        }
+        zoomLevelLabel.textContent = `${Math.round(zoomLevel * 100)}%`;
+        zoomInButton.disabled = zoomLevel >= MAX_ZOOM;
+        zoomOutButton.disabled = zoomLevel <= MIN_ZOOM;
+      }
+
+      function updateSoundButton() {
+        const label = soundEnabled ? "Tắt âm thanh" : "Bật âm thanh";
+        soundIcon.textContent = soundEnabled ? "🔊" : "🔇";
+        soundLabel.textContent = soundEnabled ? "Âm thanh" : "Tắt tiếng";
+        soundButton.setAttribute("aria-label", label);
+        soundButton.setAttribute("title", label);
+        soundButton.setAttribute("aria-pressed", String(soundEnabled));
+      }
+
+      function prepareSound() {
+        if (!soundEnabled) return false;
+        const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) {
+          soundEnabled = false;
+          updateSoundButton();
+          soundButton.disabled = true;
+          soundButton.title = "Trình duyệt này chưa hỗ trợ âm thanh Web Audio";
+          return false;
+        }
+
+        try {
+          if (!audioContext) audioContext = new AudioContextConstructor();
+          if (audioContext.state === "suspended") {
+            audioContext.resume().catch((error) => console.warn("Không thể bật âm thanh:", error));
+          }
+          return true;
+        } catch (error) {
+          console.warn("Không thể khởi tạo âm thanh:", error);
+          soundEnabled = false;
+          updateSoundButton();
+          return false;
+        }
+      }
+
+      function playTone(frequency, duration, delay, waveform, volume) {
+        if (!soundEnabled || !audioContext || audioContext.state !== "running") return;
+        const start = audioContext.currentTime + delay;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = waveform;
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(.0001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + .008);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration + .01);
+      }
+
+      function playWheelTick(foodIndex) {
+        if (!soundEnabled || !audioContext || audioContext.state !== "running") return;
+        const now = audioContext.currentTime;
+        if (now - lastTickTime < .035) return;
+        lastTickTime = now;
+        playTone(680 + (foodIndex % 4) * 55, .045, 0, "triangle", .025);
+      }
+
+      function playWinnerSound() {
+        playTone(523.25, .18, 0, "sine", .045);
+        playTone(659.25, .18, .11, "sine", .045);
+        playTone(783.99, .28, .22, "sine", .05);
+      }
+
+      function showSceneMessage(detail) {
+        messageDetail.textContent = detail;
+        message.hidden = false;
+      }
+
+      function raycastIndexAtPointer() {
+        if (!raycaster || !scene || wheelSegments.length === 0) {
+          return -1;
+        }
+
+        const stageBounds = stage.getBoundingClientRect();
+        const pointerBounds = stage.querySelector(".pointer").getBoundingClientRect();
+        const pointerX = pointerBounds.left + pointerBounds.width / 2;
+        const pointerY = pointerBounds.bottom;
+        const point = new THREE.Vector2(
+          ((pointerX - stageBounds.left) / stageBounds.width) * 2 - 1,
+          -(((pointerY - stageBounds.top) / stageBounds.height) * 2 - 1)
+        );
+        scene.updateMatrixWorld(true);
+        raycaster.setFromCamera(point, scene.userData.camera);
+        const intersections = raycaster.intersectObjects(wheelSegments, false);
+        return intersections.length ? intersections[0].object.userData.foodIndex : -1;
+      }
+
+      function getIndexAtPointer() {
+        const hitIndex = raycastIndexAtPointer();
+        return hitIndex >= 0 ? hitIndex : (selectedIndex < 0 ? 0 : selectedIndex);
+      }
+
+      function renderChart() {
+        if (!window.d3) {
+          chartWrap.textContent = "Không tải được thư viện biểu đồ. Hãy kiểm tra kết nối mạng rồi tải lại trang.";
+          return;
+        }
+
+        const width = Math.max(220, chartWrap.clientWidth);
+        const rowHeight = 24;
+        const height = foods.length * rowHeight + 8;
+        const margin = { top: 4, right: 28, bottom: 4, left: width < 360 ? 78 : 91 };
+        const plotWidth = Math.max(90, width - margin.left - margin.right);
+        const maxCount = Math.max(1, d3.max(foods, (food) => counts.get(food.id) || 0) || 0);
+        const x = d3.scaleLinear().domain([0, maxCount]).nice().range([0, plotWidth]);
+        const y = d3.scaleBand().domain(foods.map((food) => food.id)).range([0, height]).padding(.24);
+
+        const svg = d3.select(chartWrap)
+          .selectAll("svg")
+          .data([null])
+          .join("svg")
+          .attr("viewBox", `0 0 ${width} ${height}`)
+          .attr("role", "img")
+          .attr("aria-label", "Biểu đồ thanh ngang thể hiện số lần mỗi món được chọn");
+
+        const rows = svg.selectAll("g.food-row")
+          .data(foods, (food) => food.id)
+          .join((enter) => {
+            const row = enter.append("g").attr("class", "food-row");
+            row.append("text").attr("class", "axis-label").attr("text-anchor", "end");
+            row.append("rect").attr("class", "bar").attr("rx", 5).attr("tabindex", 0).attr("role", "button");
+            row.append("text").attr("class", "bar-count").attr("text-anchor", "start");
+            return row;
+          })
+          .attr("transform", (food) => `translate(0, ${margin.top + y(food.id)})`);
+
+        rows.select(".axis-label")
+          .attr("x", margin.left - 10)
+          .attr("y", y.bandwidth() / 2 + 4)
+          .text((food) => food.name);
+
+        rows.select(".bar")
+          .attr("x", margin.left)
+          .attr("y", 1)
+          .attr("width", (food) => {
+            const count = counts.get(food.id) || 0;
+            return Math.max(count > 0 ? 3 : 0, x(count));
+          })
+          .attr("height", y.bandwidth())
+          .attr("class", (food, index) => `bar${index === selectedIndex ? " is-selected" : ""}`)
+          .attr("aria-label", (food) => `${food.name}: ${counts.get(food.id) || 0} lượt. Chạm để đưa lên kim.`)
+          .on("click", (event, food) => {
+            prepareSound();
+            rotateToFood(foods.indexOf(food), 720);
+          })
+          .on("keydown", (event, food) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              prepareSound();
+              rotateToFood(foods.indexOf(food), 720);
+            }
+          });
+
+        rows.select(".bar-count")
+          .attr("x", (food) => {
+            const count = counts.get(food.id) || 0;
+            return margin.left + Math.max(count > 0 ? 3 : 0, x(count)) + 6;
+          })
+          .attr("y", y.bandwidth() / 2 + 4)
+          .text((food) => counts.get(food.id) || 0);
+      }
+
+      function updateSelection(forceChartUpdate = false) {
+        const nextIndex = getIndexAtPointer();
+        const selectionChanged = selectedIndex !== nextIndex;
+        selectedIndex = nextIndex;
+        resultNode.textContent = `${foods[selectedIndex].emoji} ${foods[selectedIndex].name}`;
+        selectedCountNode.textContent = counts.get(foods[selectedIndex].id) || 0;
+        if (selectionChanged) playWheelTick(selectedIndex);
+        if (selectionChanged || forceChartUpdate) renderChart();
+      }
+
+      function createFoodId() {
+        return `food-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function renderFoodList() {
+        const query = foodSearch.value.trim().toLocaleLowerCase("vi");
+        const visibleFoods = foods.filter((food) => food.name.toLocaleLowerCase("vi").includes(query));
+        foodCountLabel.textContent = query
+          ? `Hiển thị ${visibleFoods.length}/${foods.length} món`
+          : `${foods.length} món trong thực đơn`;
+        addFoodButton.disabled = foods.length >= MAX_FOODS;
+        addFoodButton.title = foods.length >= MAX_FOODS ? `Tối đa ${MAX_FOODS} món để vòng quay luôn mượt.` : "";
+        foodList.replaceChildren();
+
+        if (visibleFoods.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-state";
+          empty.textContent = query ? "Không tìm thấy món phù hợp." : "Thực đơn đang trống.";
+          foodList.append(empty);
+          return;
+        }
+
+        visibleFoods.forEach((food) => {
+          const item = document.createElement("li");
+          item.className = "food-item";
+
+          const emoji = document.createElement("span");
+          emoji.className = "food-item-emoji";
+          emoji.style.setProperty("--food-bg", `${food.color}22`);
+          emoji.textContent = food.emoji;
+
+          const info = document.createElement("span");
+          info.className = "food-item-info";
+          const name = document.createElement("span");
+          name.className = "food-item-name";
+          name.textContent = food.name;
+          const count = document.createElement("span");
+          count.className = "food-item-count";
+          count.textContent = `${counts.get(food.id) || 0} lượt trúng`;
+          info.append(name, count);
+
+          const actions = document.createElement("span");
+          actions.className = "food-item-actions";
+          const editButton = document.createElement("button");
+          editButton.className = "icon-button";
+          editButton.type = "button";
+          editButton.textContent = "✎";
+          editButton.setAttribute("aria-label", `Sửa ${food.name}`);
+          editButton.addEventListener("click", () => openFoodEditor(food.id));
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "icon-button delete";
+          deleteButton.type = "button";
+          deleteButton.textContent = "×";
+          deleteButton.setAttribute("aria-label", `Xóa ${food.name}`);
+          deleteButton.addEventListener("click", () => deleteFood(food.id));
+          actions.append(editButton, deleteButton);
+          item.append(emoji, info, actions);
+          foodList.append(item);
+        });
+      }
+
+      function renderHistory() {
+        historySummary.textContent = `${history.length} lượt được lưu · tổng cộng ${totalSpins} lượt quay`;
+        clearHistoryButton.disabled = history.length === 0;
+        historyList.replaceChildren();
+
+        if (history.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-state";
+          empty.textContent = "Chưa có món nào được quay trúng. Nhấn “Quay ngay” để bắt đầu nhé!";
+          historyList.append(empty);
+          return;
+        }
+
+        history.forEach((entry, index) => {
+          const item = document.createElement("li");
+          item.className = "history-item";
+          const emoji = document.createElement("span");
+          emoji.className = "history-emoji";
+          emoji.textContent = entry.emoji;
+
+          const info = document.createElement("span");
+          const name = document.createElement("span");
+          name.className = "history-name";
+          name.textContent = entry.name;
+          const date = document.createElement("span");
+          date.className = "history-date";
+          date.textContent = new Date(entry.time).toLocaleString("vi-VN", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+          info.append(name, date);
+
+          const number = document.createElement("span");
+          number.className = "history-number";
+          number.textContent = `#${totalSpins - index}`;
+          item.append(emoji, info, number);
+          historyList.append(item);
+        });
+      }
+
+      function rebuildWheel() {
+        if (!scene) {
+          renderChart();
+          updateSelection(true);
+          return;
+        }
+
+        const previous = wheelGroup;
+        const orientation = previous
+          ? { x: previous.rotation.x, y: previous.rotation.y }
+          : { x: wheelTilt, y: 0 };
+        if (previous) {
+          scene.remove(previous);
+          previous.traverse((object) => {
+            if (object.geometry) object.geometry.dispose();
+            if (object.material) {
+              const materials = Array.isArray(object.material) ? object.material : [object.material];
+              materials.forEach((material) => {
+                if (material.map) material.map.dispose();
+                material.dispose();
+              });
+            }
+          });
+        }
+
+        wheelGroup = buildWheel();
+        wheelGroup.rotation.set(orientation.x, orientation.y, rotation);
+        scene.add(wheelGroup);
+        scene.updateMatrixWorld(true);
+        renderChart();
+        updateSelection(true);
+      }
+
+      function openFoodEditor(foodId) {
+        const food = foodId ? foods.find((item) => item.id === foodId) : null;
+        if (!food && foods.length >= MAX_FOODS) {
+          setAppFeedback(`Thực đơn đã đạt giới hạn ${MAX_FOODS} món để vòng quay hoạt động mượt.`, true);
+          return;
+        }
+
+        editingFoodId = food ? food.id : null;
+        foodFormFeedback.textContent = "";
+        foodFormFeedback.classList.remove("is-error");
+        foodForm.hidden = false;
+        foodNameInput.value = food ? food.name : "";
+        foodEmojiInput.value = food ? food.emoji : "🍽️";
+        foodColorInput.value = food ? food.color : "#FF6B6B";
+        saveFoodButton.textContent = food ? "Lưu thay đổi" : "Thêm món";
+        foodNameInput.focus();
+      }
+
+      function closeFoodEditor() {
+        foodForm.reset();
+        foodForm.hidden = true;
+        editingFoodId = null;
+        setFormFeedback("", false);
+      }
+
+      function saveFood(event) {
+        event.preventDefault();
+        const name = foodNameInput.value.trim();
+        const emoji = foodEmojiInput.value.trim() || "🍽️";
+        const color = foodColorInput.value;
+        const duplicate = foods.some((food) => food.id !== editingFoodId
+          && food.name.toLocaleLowerCase("vi") === name.toLocaleLowerCase("vi"));
+        if (!name) {
+          setFormFeedback("Hãy nhập tên món ăn.", true);
+          foodNameInput.focus();
+          return;
+        }
+        if (duplicate) {
+          setFormFeedback("Món này đã có trong thực đơn rồi.", true);
+          foodNameInput.focus();
+          return;
+        }
+
+        if (editingFoodId) {
+          const index = foods.findIndex((food) => food.id === editingFoodId);
+          if (index < 0) {
+            setFormFeedback("Không tìm thấy món cần sửa. Hãy đóng biểu mẫu rồi thử lại.", true);
+            return;
+          }
+          foods[index] = { ...foods[index], name, emoji, color };
+          closeFoodEditor();
+          renderFoodList();
+          rebuildWheel();
+          saveAppState(`Đã cập nhật món “${name}”.`);
+          return;
+        }
+
+        const newFood = { id: createFoodId(), name, emoji, color, count: 0 };
+        foods.push(newFood);
+        counts.set(newFood.id, 0);
+        closeFoodEditor();
+        renderFoodList();
+        rebuildWheel();
+        saveAppState(`Đã thêm “${name}” vào vòng quay.`);
+      }
+
+      function deleteFood(foodId) {
+        if (foods.length <= 2) {
+          setAppFeedback("Cần giữ lại ít nhất 2 món để vòng quay hoạt động.", true);
+          return;
+        }
+        const index = foods.findIndex((food) => food.id === foodId);
+        if (index < 0) {
+          setAppFeedback("Không tìm thấy món cần xóa.", true);
+          return;
+        }
+        const selectedFoodId = foods[selectedIndex] ? foods[selectedIndex].id : null;
+        const [deleted] = foods.splice(index, 1);
+        counts.delete(deleted.id);
+        if (deleted.id === selectedFoodId) {
+          selectedIndex = Math.min(index, foods.length - 1);
+        } else {
+          selectedIndex = foods.findIndex((food) => food.id === selectedFoodId);
+        }
+        if (editingFoodId === deleted.id) closeFoodEditor();
+        renderFoodList();
+        rebuildWheel();
+        saveAppState(`Đã xóa “${deleted.name}” khỏi thực đơn. Lịch sử cũ vẫn được giữ lại.`);
+      }
+
+      function buildWheel() {
+        const wheel = new THREE.Group();
+        wheelSegments = [];
+        const radius = 2.55;
+        const innerRadius = .48;
+        const depth = .32;
+        const angleStep = (Math.PI * 2) / foods.length;
+        const labelSize = Math.max(.16, Math.min(.46, ((Math.PI * 2 * 1.65) / foods.length) * .82));
+        const materialOptions = { roughness: .75, metalness: 0 };
+
+        const backRim = new THREE.Mesh(
+          new THREE.TorusGeometry(radius + .025, .09, 12, 96),
+          new THREE.MeshStandardMaterial({
+            color: "#b96843",
+            roughness: .52,
+            metalness: .04,
+            side: THREE.DoubleSide
+          })
+        );
+        backRim.position.z = -.1;
+        wheel.add(backRim);
+
+        foods.forEach((food, index) => {
+          const a0 = startAngle + index * angleStep;
+          const a1 = a0 + angleStep;
+          const shape = new THREE.Shape();
+          shape.moveTo(Math.cos(a0) * radius, Math.sin(a0) * radius);
+          shape.absarc(0, 0, radius, a0, a1, false);
+          shape.lineTo(Math.cos(a1) * innerRadius, Math.sin(a1) * innerRadius);
+          shape.absarc(0, 0, innerRadius, a1, a0, true);
+          shape.closePath();
+
+          const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 18 });
+          const material = new THREE.MeshStandardMaterial({
+            color: food.color,
+            side: THREE.DoubleSide,
+            ...materialOptions
+          });
+          const segment = new THREE.Mesh(geometry, material);
+          segment.position.z = -.02;
+          segment.userData.foodIndex = index;
+          segment.castShadow = true;
+          segment.receiveShadow = true;
+          wheel.add(segment);
+          wheelSegments.push(segment);
+
+          const centerAngle = a0 + angleStep / 2;
+          const labelCanvas = document.createElement("canvas");
+          labelCanvas.width = 256;
+          labelCanvas.height = 128;
+          const context = labelCanvas.getContext("2d");
+          context.clearRect(0, 0, labelCanvas.width, labelCanvas.height);
+          context.textAlign = "center";
+          context.textBaseline = "middle";
+          context.font = "90px system-ui, sans-serif";
+          context.fillText(food.emoji, 128, 64);
+          const texture = new THREE.CanvasTexture(labelCanvas);
+          texture.colorSpace = THREE.SRGBColorSpace;
+          const label = new THREE.Mesh(
+            new THREE.PlaneGeometry(labelSize, labelSize),
+            new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+          );
+          label.position.set(Math.cos(centerAngle) * 1.72, Math.sin(centerAngle) * 1.72, depth + .015);
+          wheel.add(label);
+        });
+
+        const hub = new THREE.Mesh(
+          new THREE.CylinderGeometry(.52, .56, .28, 48),
+          new THREE.MeshStandardMaterial({ color: "#fff8ed", ...materialOptions })
+        );
+        hub.rotation.x = Math.PI / 2;
+        hub.position.z = .31;
+        wheel.add(hub);
+
+        const backHub = new THREE.Mesh(
+          new THREE.CylinderGeometry(.52, .56, .28, 48),
+          new THREE.MeshStandardMaterial({ color: "#fff8ed", ...materialOptions, side: THREE.DoubleSide })
+        );
+        backHub.rotation.x = Math.PI / 2;
+        backHub.position.z = -.17;
+        wheel.add(backHub);
+
+        const hubDot = new THREE.Mesh(
+          new THREE.CircleGeometry(.15, 32),
+          new THREE.MeshBasicMaterial({ color: "#ff6b4a" })
+        );
+        hubDot.position.z = .46;
+        wheel.add(hubDot);
+
+        const rim = new THREE.Mesh(
+          new THREE.TorusGeometry(radius + .025, .09, 12, 96),
+          new THREE.MeshStandardMaterial({ color: "#fffdf9", roughness: .42, metalness: .05 })
+        );
+        rim.position.z = .31;
+        wheel.add(rim);
+
+        return wheel;
+      }
+
+      function resizeScene() {
+        if (!renderer || !scene) return;
+        const width = stage.clientWidth;
+        const height = stage.clientHeight;
+        if (!width || !height) return;
+        const aspect = width / height;
+        const viewHeight = 6.35;
+        scene.userData.camera.left = -viewHeight * aspect / 2;
+        scene.userData.camera.right = viewHeight * aspect / 2;
+        scene.userData.camera.top = viewHeight / 2;
+        scene.userData.camera.bottom = -viewHeight / 2;
+        scene.userData.camera.zoom = zoomLevel;
+        scene.userData.camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+      }
+
+      function initScene() {
+        if (!window.THREE || !THREE.WebGLRenderer) {
+          showSceneMessage("Không tải được thư viện 3D. Vòng quay cần kết nối mạng để tải Three.js; biểu đồ và các món ăn vẫn có thể xem.");
+          return;
+        }
+
+        try {
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        } catch (error) {
+          console.error("Không thể khởi tạo WebGL cho vòng quay:", error);
+          showSceneMessage("Thiết bị hoặc trình duyệt chưa hỗ trợ WebGL. Bạn vẫn có thể xem biểu đồ và chọn món từ danh sách bên dưới.");
+          return;
+        }
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.domElement.setAttribute("aria-hidden", "true");
+        stage.prepend(renderer.domElement);
+
+        scene = new THREE.Scene();
+        raycaster = new THREE.Raycaster();
+        const camera = new THREE.OrthographicCamera(-3.2, 3.2, 3.2, -3.2, .1, 30);
+        camera.position.set(0, 0, 12);
+        camera.lookAt(0, 0, 0);
+        scene.userData.camera = camera;
+        setZoomLevel(zoomLevel);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 2.05));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+        keyLight.position.set(-3, 5, 8);
+        keyLight.castShadow = true;
+        scene.add(keyLight);
+
+        wheelGroup = buildWheel();
+        wheelGroup.rotation.x = wheelTilt;
+        scene.add(wheelGroup);
+        resizeScene();
+
+        renderer.domElement.addEventListener("webglcontextlost", (event) => {
+          event.preventDefault();
+          cancelAnimationFrame(animationFrame);
+          showSceneMessage("Kết nối đồ họa 3D vừa bị gián đoạn. Hãy tải lại trang để thử lại; biểu đồ vẫn hiển thị bình thường.");
+        });
+
+        if ("ResizeObserver" in window) {
+          const observer = new ResizeObserver(resizeScene);
+          observer.observe(stage);
+        }
+        window.addEventListener("resize", resizeScene, { passive: true });
+
+        const render = () => {
+          animationFrame = requestAnimationFrame(render);
+          renderer.render(scene, camera);
+        };
+        render();
+      }
+
+      function setRotation(nextRotation) {
+        rotation = nextRotation;
+        if (wheelGroup) wheelGroup.rotation.z = rotation;
+        updateSelection();
+      }
+
+      function animateTo(targetRotation, duration, onComplete) {
+        if (isAnimating) return;
+        isAnimating = true;
+        spinButton.disabled = true;
+        const initialRotation = rotation;
+        const startTime = performance.now();
+        const animate = (now) => {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 4);
+          setRotation(initialRotation + (targetRotation - initialRotation) * eased);
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            isAnimating = false;
+            spinButton.disabled = false;
+            if (onComplete) onComplete();
+          }
+        };
+        requestAnimationFrame(animate);
+      }
+
+      function animateFreeRotation(targetX, targetY, duration, onComplete) {
+        if (isAnimating || !wheelGroup) return;
+        isAnimating = true;
+        spinButton.disabled = true;
+        const initialX = wheelGroup.rotation.x;
+        const initialY = wheelGroup.rotation.y;
+        const startTime = performance.now();
+        const animate = (now) => {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - progress, 4);
+          wheelGroup.rotation.x = initialX + (targetX - initialX) * eased;
+          wheelGroup.rotation.y = initialY + (targetY - initialY) * eased;
+          updateSelection();
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            isAnimating = false;
+            spinButton.disabled = false;
+            if (onComplete) onComplete();
+          }
+        };
+        requestAnimationFrame(animate);
+      }
+
+      function rotateToFood(index, duration) {
+        if (isAnimating) return;
+        if (!wheelGroup) {
+          selectedIndex = index;
+          updateSelection();
+          return;
+        }
+        const targetRotation = findRotationForFood(index);
+        animateTo(targetRotation, duration);
+      }
+
+      function findRotationForFood(index) {
+        const initialRotation = rotation;
+        const steps = 360;
+        let targetRotation = initialRotation + Math.PI * 2;
+        for (let stepIndex = 0; stepIndex < steps; stepIndex += 1) {
+          const candidate = initialRotation + (stepIndex / steps) * Math.PI * 2;
+          wheelGroup.rotation.z = candidate;
+          if (raycastIndexAtPointer() === index) {
+            targetRotation = candidate;
+            break;
+          }
+        }
+        wheelGroup.rotation.z = initialRotation;
+        scene.updateMatrixWorld(true);
+        return targetRotation;
+      }
+
+      function recordCurrentSelection() {
+        const selectedFood = foods[selectedIndex];
+        totalSpins += 1;
+        counts.set(selectedFood.id, (counts.get(selectedFood.id) || 0) + 1);
+        history.unshift({
+          foodId: selectedFood.id,
+          name: selectedFood.name,
+          emoji: selectedFood.emoji,
+          time: new Date().toISOString()
+        });
+        history = history.slice(0, MAX_HISTORY);
+        spinTotalNode.textContent = totalSpins;
+        updateSelection(true);
+        renderFoodList();
+        renderHistory();
+        saveAppState("Đã lưu lượt quay vào lịch sử trên thiết bị này.");
+        playWinnerSound();
+      }
+
+      let pointerDrag = null;
+      stage.addEventListener("pointerdown", (event) => {
+        if (isAnimating || !wheelGroup || event.target.closest("button")) return;
+        prepareSound();
+        pointerDrag = {
+          id: event.pointerId,
+          lastX: event.clientX,
+          lastY: event.clientY,
+          lastTime: performance.now(),
+          velocityX: 0,
+          velocityY: 0,
+          moved: false
+        };
+        stage.setPointerCapture(event.pointerId);
+      });
+
+      stage.addEventListener("pointermove", (event) => {
+        if (!pointerDrag || pointerDrag.id !== event.pointerId || isAnimating) return;
+        const bounds = stage.getBoundingClientRect();
+        const deltaX = event.clientX - pointerDrag.lastX;
+        const deltaY = event.clientY - pointerDrag.lastY;
+        const now = performance.now();
+        const elapsed = Math.max(1, now - pointerDrag.lastTime);
+        pointerDrag.velocityX = (deltaX * Math.PI * 2) / (bounds.width * elapsed);
+        pointerDrag.velocityY = (deltaY * Math.PI * 2) / (bounds.height * elapsed);
+        pointerDrag.lastTime = now;
+        if (Math.abs(deltaX) + Math.abs(deltaY) > 1) pointerDrag.moved = true;
+        pointerDrag.lastX = event.clientX;
+        pointerDrag.lastY = event.clientY;
+        wheelGroup.rotation.y += (deltaX * Math.PI * 2) / bounds.width;
+        wheelGroup.rotation.x += (deltaY * Math.PI * 2) / bounds.height;
+        updateSelection();
+      });
+
+      function endPointerDrag(event) {
+        if (!pointerDrag || pointerDrag.id !== event.pointerId) return;
+        const drag = pointerDrag;
+        pointerDrag = null;
+        if (!drag.moved) return;
+
+        const velocity = Math.max(Math.abs(drag.velocityX), Math.abs(drag.velocityY));
+        if (velocity > .0015) {
+          const rotationX = Math.sign(drag.velocityY) * Math.min(Math.abs(drag.velocityY) * 1450, Math.PI * 10);
+          const rotationY = Math.sign(drag.velocityX) * Math.min(Math.abs(drag.velocityX) * 1450, Math.PI * 10);
+          const duration = Math.max(650, Math.min(1900, velocity * 190000));
+          animateFreeRotation(wheelGroup.rotation.x + rotationX, wheelGroup.rotation.y + rotationY, duration, recordCurrentSelection);
+        } else {
+          recordCurrentSelection();
+        }
+      }
+      stage.addEventListener("pointerup", endPointerDrag);
+      stage.addEventListener("pointercancel", endPointerDrag);
+      stage.addEventListener("lostpointercapture", endPointerDrag);
+      zoomInButton.addEventListener("click", () => setZoomLevel(zoomLevel * 1.15));
+      zoomOutButton.addEventListener("click", () => setZoomLevel(zoomLevel / 1.15));
+      stage.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        setZoomLevel(zoomLevel * Math.exp(-event.deltaY * .001));
+      }, { passive: false });
+
+      spinButton.addEventListener("click", () => {
+        prepareSound();
+        const turns = 5 + Math.floor(Math.random() * 3);
+        const targetRotation = rotation + turns * Math.PI * 2 + Math.random() * Math.PI * 2;
+        animateTo(targetRotation, 3600, recordCurrentSelection);
+      });
+
+      addFoodButton.addEventListener("click", () => openFoodEditor(null));
+      foodForm.addEventListener("submit", saveFood);
+      cancelFoodButton.addEventListener("click", closeFoodEditor);
+      foodSearch.addEventListener("input", renderFoodList);
+      clearHistoryButton.addEventListener("click", () => {
+        if (history.length === 0) return;
+        history = [];
+        renderHistory();
+        saveAppState("Đã xóa danh sách lịch sử. Thống kê tổng lượt quay vẫn được giữ.");
+      });
+
+      soundButton.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        updateSoundButton();
+        if (soundEnabled && prepareSound()) playTone(740, .1, 0, "sine", .03);
+      });
+
+      initScene();
+      spinTotalNode.textContent = totalSpins;
+      renderFoodList();
+      renderHistory();
+      if (storageWarning) setAppFeedback(storageWarning, true);
+      updateSelection();
+
+      if (window.d3 && "ResizeObserver" in window) {
+        chartResizeObserver = new ResizeObserver(renderChart);
+        chartResizeObserver.observe(chartWrap);
+      } else {
+        window.addEventListener("resize", renderChart, { passive: true });
+      }
+    })();
+  </script>
+</body>
+</html>
